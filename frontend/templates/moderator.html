@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Панель модератора | Хроники Победы</title>
+    <link rel="stylesheet" href="/static/css/moderator.css" />
+</head>
+<body>
+
+<!-- ================ ЭКРАН ВХОДА ================ -->
+<div id="login-screen">
+    <div class="login-box">
+        <h1>🛡️ Панель модератора</h1>
+        <p>Введите пароль для доступа</p>
+
+        <input
+            type="password"
+            id="password-input"
+            placeholder="Пароль"
+            onkeypress="if(event.key==='Enter') tryLogin()"
+        />
+
+        <button onclick="tryLogin()" class="btn btn-primary">
+            Войти
+        </button>
+
+        <div id="login-error" class="error"></div>
+
+        <p class="hint">
+            <a href="/">← Вернуться к приложению</a>
+        </p>
+    </div>
+</div>
+
+<!-- ================ ПАНЕЛЬ МОДЕРАЦИИ ================ -->
+<div id="panel-screen" style="display: none;">
+
+    <!-- Шапка -->
+    <header id="panel-header">
+        <div>
+            <h1>🛡️ Модерация событий</h1>
+            <p>Хроники Победы · Средняя школа № 164 г. Минска</p>
+        </div>
+        <div>
+            <a href="/" class="btn btn-secondary">🌐 К приложению</a>
+            <button onclick="logout()" class="btn btn-cancel">🚪 Выйти</button>
+        </div>
+    </header>
+
+    <!-- Статистика -->
+    <div id="stats-bar">
+        <div class="stat-box stat-pending">
+            <div class="stat-number" id="stat-pending">0</div>
+            <div class="stat-label">⏳ На модерации</div>
+        </div>
+        <div class="stat-box stat-approved">
+            <div class="stat-number" id="stat-approved">0</div>
+            <div class="stat-label">✅ Одобрено</div>
+        </div>
+        <div class="stat-box stat-rejected">
+            <div class="stat-number" id="stat-rejected">0</div>
+            <div class="stat-label">❌ Отклонено</div>
+        </div>
+        <div class="stat-box stat-total">
+            <div class="stat-number" id="stat-total">0</div>
+            <div class="stat-label">📚 Всего</div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div id="filters">
+        <button class="filter-btn active" data-filter="pending">⏳ На модерации</button>
+        <button class="filter-btn" data-filter="approved">✅ Одобренные</button>
+        <button class="filter-btn" data-filter="rejected">❌ Отклонённые</button>
+        <button class="filter-btn" data-filter="all">📚 Все</button>
+    </div>
+
+    <!-- Список событий -->
+    <div id="events-list"></div>
+
+    <div id="empty-message" style="display: none;">
+        <p>📭 Здесь пока нет событий</p>
+    </div>
+
+</div>
+<!-- ================ МОДАЛЬНОЕ ОКНО ОТКЛОНЕНИЯ ================ -->
+<div id="reject-modal" class="modal">
+    <div class="modal-content">
+        <h3>❌ Отклонить событие</h3>
+        <p>Укажите причину отклонения:</p>
+        <textarea
+            id="reject-reason"
+            placeholder="Например: недостаточно доказательств, не по теме, спам..."
+        ></textarea>
+        <div class="modal-buttons">
+            <button onclick="closeRejectModal()" class="btn btn-cancel">Отмена</button>
+            <button onclick="confirmReject()" class="btn btn-reject">Отклонить</button>
+        </div>
+    </div>
+</div>
+<!-- ================ МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ФОТО ================ -->
+<div id="photo-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: #1976D2;">📷 Добавить фотографии</h3>
+        <p id="photo-modal-event-title" style="margin-bottom: 15px; color: #666;"></p>
+
+        <!-- Текущие фото -->
+        <div id="current-photos" class="photo-preview"></div>
+
+        <!-- Кнопка выбора файлов -->
+        <input
+            type="file"
+            id="mod-photo-input"
+            accept="image/*"
+            multiple
+            style="display: none;"
+        />
+        <button
+            type="button"
+            class="btn-photo"
+            onclick="document.getElementById('mod-photo-input').click()"
+        >
+            📷 Выбрать файлы
+        </button>
+
+        <p style="margin-top: 10px; font-size: 12px; color: #888;">
+            Максимум 5 фото. Форматы: JPG, PNG, GIF, WEBP. Размер до 5 МБ.
+        </p>
+
+        <div class="modal-buttons" style="margin-top: 20px;">
+            <button onclick="closePhotoModal()" class="btn btn-cancel">Закрыть</button>
+        </div>
+    </div>
+</div>
+<script src="/static/js/moderator.js"></script>
+</body>
+</html>

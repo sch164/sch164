@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎖️ Хроники Победы</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+    <!-- Шапка -->
+    <div id="header">
+        <h1>🎖️ Хроники Победы</h1>
+        <p>Исторические события ВОВ рядом с вами</p>
+        <p style="font-size: 12px; margin-top: 5px; opacity: 0.85;">
+            🖐️ Перетащите синий маркер на карте, чтобы посмотреть события в другом месте
+        </p>
+        <a href="/moderator" style="
+            display: inline-block;
+            margin-top: 10px;
+            color: white;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-size: 12px;
+        ">🛡️ Вход для модератора</a>
+    </div>
+
+    <!-- Статус -->
+    <div id="status">📍 Определяем ваше местоположение...</div>
+
+    <!-- Кнопки управления -->
+    <div id="controls">
+        <button id="btn-refresh" class="btn btn-location" title="Обновить местоположение">
+            📍 Обновить геолокацию
+        </button>
+        <button id="btn-add" class="btn btn-primary">➕ Добавить событие</button>
+        <button id="btn-stats" class="btn btn-secondary">📊 Статистика</button>
+    </div>
+
+    <!-- Статистика -->
+    <div id="stats-panel" style="display:none;">
+        <h3>📊 Статистика событий</h3>
+        <div id="stats-content"></div>
+    </div>
+
+    <!-- Карта -->
+    <div id="map"></div>
+
+    <!-- Фильтр -->
+    <div id="filter">
+        <h3>Показать:</h3>
+        <label>
+            <input type="checkbox" id="filter-confirmed" checked />
+            ✅ Подтверждённые
+        </label>
+        <label>
+            <input type="checkbox" id="filter-probable" checked />
+            ⚠️ Требует проверки
+        </label>
+        <label>
+            <input type="checkbox" id="filter-unconfirmed" checked />
+            ❓ Не подтверждённые
+        </label>
+    </div>
+
+    <!-- Список событий -->
+    <div id="events-list">
+        <h2>События рядом (в радиусе 1 км):</h2>
+        <div id="events-container"></div>
+    </div>
+
+    <!-- ============== МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ============== -->
+    <div id="modal-add" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Добавить историческое событие</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- ============ ВЫБОР РОЛИ ============ -->
+                <label style="display:block; margin: 12px 0 5px; font-weight:bold; color:#333; font-size:14px;">
+                    Кто добавляет событие? *
+                </label>
+                <div class="role-selector">
+                    <label class="role-option">
+                        <input type="radio" name="user-role" value="guest" checked />
+                        <span class="role-box">
+                            <span class="role-icon">👤</span>
+                            <span class="role-name">Гость</span>
+                        </span>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="user-role" value="moderator" />
+                        <span class="role-box">
+                            <span class="role-icon">🛡️</span>
+                            <span class="role-name">Модератор</span>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- ============ ПАРОЛЬ МОДЕРАТОРА ============ -->
+                <div id="moderator-password-block" style="display: none;">
+                    <label style="display:block; margin: 12px 0 5px; font-weight:bold; color:#E65100; font-size:14px;">
+                        Пароль модератора *
+                    </label>
+                    <input
+                        type="password"
+                        id="moderator-password"
+                        placeholder="Введите пароль"
+                        style="width:100%; padding:10px; border:2px solid #F57C00; border-radius:8px; font-size:14px;"
+                    />
+                    <div id="moderator-status" class="moderator-status"></div>
+                </div>
+
+                <!-- ============ ЗАГОЛОВОК ============ -->
+                <label>Название события *</label>
+                <input
+                    type="text"
+                    id="event-title"
+                    placeholder="Например: Оборона Минска"
+                    maxlength="100"
+                />
+
+                <!-- ============ ОПИСАНИЕ ============ -->
+                <label>Описание *</label>
+                <textarea
+                    id="event-description"
+                    placeholder="Опишите событие подробно. Укажите имена, даты, источники."
+                    maxlength="2000"
+                    rows="5"
+                ></textarea>
+
+                <!-- ============ ДАТА ============ -->
+                <label>Дата события</label>
+                <input
+                    type="text"
+                    id="event-date"
+                    placeholder="Например: 1941-06-28 или 1942"
+                />
+
+                <!-- ============ ИСТОЧНИК ============ -->
+                <label>Источник информации *</label>
+                <select id="event-source">
+                    <option value="user_story">Мой рассказ / рассказ знакомых</option>
+                    <option value="family_memory">Семейная память</option>
+                    <option value="book">Из книги</option>
+                    <option value="museum">Из музея</option>
+                    <option value="archive">Из архива</option>
+                    <option value="official">Официальный источник</option>
+                </select>
+
+                <!-- ============ КООРДИНАТЫ ============ -->
+                <label>Местоположение *</label>
+                <div class="coords-row">
+                    <input
+                        type="number"
+                        id="event-lat"
+                        placeholder="Широта"
+                        step="0.0001"
+                    />
+                    <input
+                        type="number"
+                        id="event-lng"
+                        placeholder="Долгота"
+                        step="0.0001"
+                    />
+                    <button type="button" onclick="useMyLocation()" class="btn-small">
+                        📍 Моё место
+                    </button>
+                </div>
+
+                <small class="hint">
+                    💡 Вы также можете кликнуть на карте, чтобы выбрать место
+                </small>
+
+                <!-- ============ СООБЩЕНИЕ ============ -->
+                <div id="form-message" class="form-message"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button onclick="closeModal()" class="btn btn-cancel">Отмена</button>
+                <button onclick="submitEvent()" class="btn btn-primary">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
